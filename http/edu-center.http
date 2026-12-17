@@ -1,0 +1,80 @@
+### Log in as the bootstrap admin
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"username": "admin", "password": "admin12345"}
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### Room, teacher and course
+POST http://localhost:8080/api/rooms
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name": "Room 3", "capacity": 14}
+
+###
+POST http://localhost:8080/api/teachers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"fullName": "Aziz Karimov", "phone": "+998901112233", "sharePercent": 40}
+
+###
+POST http://localhost:8080/api/courses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name": "IELTS 6.5", "monthlyFee": 600000, "durationMonths": 6}
+
+### Open a Mon/Wed/Fri group
+POST http://localhost:8080/api/groups
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "IELTS-MWF-14",
+  "courseId": 1,
+  "teacherId": 1,
+  "roomId": 1,
+  "days": ["MONDAY", "WEDNESDAY", "FRIDAY"],
+  "start": "14:00",
+  "end": "15:30",
+  "startDate": "2030-03-04"
+}
+
+### Register and enroll a student with a 10% discount
+POST http://localhost:8080/api/students
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"fullName": "Ali Valiyev", "phone": "+998935554433", "parentPhone": "+998935554400"}
+
+###
+POST http://localhost:8080/api/groups/1/enrollments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"studentId": 1, "joinedOn": "2030-03-04", "discountPercent": 10}
+
+### Mark a lesson
+PUT http://localhost:8080/api/groups/1/attendance?date=2030-03-04
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+[{"studentId": 1, "present": true}]
+
+### Take a payment
+POST http://localhost:8080/api/payments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"enrollmentId": 1, "month": "2030-03", "amount": 300000, "method": "CARD"}
+
+### Who owes money
+GET http://localhost:8080/api/reports/debtors
+Authorization: Bearer {{token}}
+
+### Payroll for a month
+GET http://localhost:8080/api/reports/monthly?month=2030-03
+Authorization: Bearer {{token}}
